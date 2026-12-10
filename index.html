@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>QR Studio by Viacold — Free QR code designer</title>
+  <meta name="description" content="Free QR code designer. No sign-up, no watermark. PNG and SVG downloads. Everything runs in your browser." />
+  <meta name="theme-color" content="#0B0C0E" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script>
+    /* Decide before first paint: motion on/off and whether the intro runs (once per session). */
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try { var l = localStorage.getItem('qrstudio.lang'); if (/^(en|es|pt|fr|it|ru)$/.test(l)) d.lang = l; } catch (e) {}
+      try {
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('motion');
+          if (!sessionStorage.getItem('qrs.intro')) d.classList.add('intro-run');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- Intro -->
+  <div class="intro" id="intro" hidden>
+    <button type="button" class="skip-intro mono" id="skipIntro" data-i18n="intro.skip">Skip intro</button>
+    <script>(function(){var m={en:"Skip intro",es:"Omitir intro",pt:"Pular introdução",fr:"Passer l’intro",it:"Salta intro",ru:"Пропустить интро"};var b=document.getElementById("skipIntro");b.textContent=m[document.documentElement.lang]||m.en;})();</script>
+  </div>
+
+  <a class="skip-link" href="#editor" data-i18n="a11y.skip">Skip to editor</a>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" href="#top" aria-label="QR Studio by Viacold">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M4.6 4.6h2.8v2.8H4.6zM16.6 4.6h2.8v2.8h-2.8zM4.6 16.6h2.8v2.8H4.6zM14 14h3v3h-3zM19 19h3v3h-3zM19 14h3v3h-3zM14 19h3v3h-3z" fill="currentColor"/></svg>
+      <span class="brand-name">QR Studio</span>
+      <span class="brand-by" data-i18n="brand.by">by Viacold</span>
+    </a>
+    <nav class="site-nav" data-i18n-attr="aria-label:a11y.nav" aria-label="Main navigation">
+      <a href="#demo" data-i18n="nav.demo">Photo QR</a>
+      <a href="#editor" data-i18n="nav.editor">Editor</a>
+    </nav>
+    <div class="lang">
+      <label for="langSelect" class="sr-only" data-i18n="a11y.lang">Language</label>
+      <select id="langSelect" autocomplete="off">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
+        <option value="fr">Français</option>
+        <option value="it">Italiano</option>
+        <option value="ru">Русский</option>
+      </select>
+      <svg class="lang-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== Cover + photo demo: one pinned scene ===== -->
+    <section class="scene" id="top" aria-labelledby="heroTitle">
+      <div class="stage" id="stage">
+        <div class="hero-copy" id="heroCopy">
+          <p class="eyebrow mono" data-i18n="hero.eyebrow">Free · No sign-up · No watermark</p>
+          <h1 class="hero-title" id="heroTitle" data-i18n="hero.title" data-split>Make your QR part of the design.</h1>
+          <p class="hero-sub" data-i18n="hero.sub">Static QR codes with your colors, logo and photo. Made in your browser, nothing is uploaded.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" id="ctaMain" href="#editor">
+              <span data-i18n="hero.cta">Create my QR code</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#demo" data-i18n="hero.cta2">See the photo QR</a>
+          </div>
+          <p class="signature mono"><span class="sig-dash"></span>QR Studio <b data-i18n="brand.by">by Viacold</b></p>
+        </div>
+
+        <div class="slot slot-hero" id="slotHero">
+          <canvas class="slot-canvas" id="heroStatic" role="img" aria-label="Large QR code built from graphite tiles" data-i18n-attr="aria-label:a11y.heroQr"></canvas>
+        </div>
+
+        <div class="label" id="label">
+          <div class="label-top mono"><span>ALTIPLANO</span><span>330 ml</span></div>
+          <button class="slot slot-demo" id="slotDemo" type="button" aria-label="Product label with a QR code over a photo. Tap to compare versions." data-i18n-attr="aria-label:a11y.demoLabel">
+            <canvas class="slot-canvas" id="demoStatic"></canvas>
+          </button>
+          <div class="label-bottom">
+            <div>
+              <p class="label-product" data-i18n="label.product">Cold brew</p>
+              <p class="label-note mono" data-i18n="label.note">Single origin</p>
+            </div>
+            <p class="label-scan mono" data-i18n="label.scan">Scan to brew</p>
+          </div>
+          <div class="label-lot mono" aria-hidden="true">LOT 24-118 · 06/2027</div>
+        </div>
+
+        <div class="demo-copy" id="demoCopy">
+          <p class="eyebrow mono" data-i18n="demo.eyebrow">Integrated photo</p>
+          <h2 class="demo-title" data-i18n="demo.title">Your photo shows between the modules.</h2>
+          <p class="demo-body" data-i18n="demo.body">A label, a poster, a menu. The image stays visible and the code keeps reading.</p>
+          <div class="compare" id="demoCompare" role="radiogroup" aria-label="Compare versions" data-i18n-attr="aria-label:demo.group">
+            <button type="button" role="radio" aria-checked="true" data-variant="original" data-i18n="demo.original">Original</button>
+            <button type="button" role="radio" aria-checked="false" data-variant="suggested" data-i18n="demo.suggested">Suggested adjustment</button>
+            <span class="compare-thumb" aria-hidden="true"></span>
+          </div>
+          <div class="demo-status" aria-live="polite">
+            <span class="chip" id="demoChip" data-state="checking"></span>
+            <span class="demo-detail mono" id="demoDetail"></span>
+          </div>
+          <p class="hint-tap mono"><span class="hint-touch" data-i18n="demo.hint">Tap the label to compare</span><span class="hint-mouse" data-i18n="demo.hintDesktop">Click the label to compare</span></p>
+        </div>
+
+        <a class="scroll-cue mono" href="#demo" aria-label="Scroll to continue" data-i18n-attr="aria-label:a11y.scroll"><span class="scroll-line"></span></a>
+      </div>
+    </section>
+
+    <!-- ===== Editor ===== -->
+    <section class="editor" id="editor" aria-labelledby="edTitle">
+      <div class="section-head">
+        <p class="eyebrow mono" data-i18n="ed.eyebrow">Editor</p>
+        <h2 id="edTitle" data-i18n="ed.title">Design your QR</h2>
+      </div>
+
+      <div class="ed-grid">
+        <div class="ed-right">
+          <div class="preview-card" id="previewCard">
+            <div class="preview-frame" id="slotEditor">
+              <canvas id="previewCanvas" role="img" aria-label="Live QR code preview" data-i18n-attr="aria-label:a11y.preview"></canvas>
+              <div class="preview-empty" id="previewEmpty"><span data-i18n="c.placeholder">Add a destination to generate your QR.</span></div>
+              <span class="chip chip-float" id="previewChip" data-state="idle" hidden></span>
+            </div>
+            <div class="preview-meta mono"><span id="metaFile">1024 × 1024 px</span><span id="metaMod">—</span></div>
+          </div>
+
+          <div class="read-card" id="readCard" aria-live="polite">
+            <div class="read-head">
+              <h3 class="mono" data-i18n="r.title">Reading check</h3>
+            </div>
+            <div class="read-line" id="readOriginal">
+              <span class="dot" data-state="idle"></span>
+              <div>
+                <p class="read-status" id="readStatus"></p>
+                <p class="read-bound mono" id="readBound"></p>
+              </div>
+            </div>
+            <div class="read-suggest" id="readSuggest" hidden>
+              <h4 id="sgTitle" data-i18n="r.contrastTitle">Adjust contrast</h4>
+              <p id="sgBody" class="read-body"></p>
+              <ul class="changes mono" id="sgChanges"></ul>
+              <div class="compare" id="edCompare" role="radiogroup" aria-label="Version shown in the preview" data-i18n-attr="aria-label:r.group">
+                <button type="button" role="radio" aria-checked="true" data-variant="original" data-i18n="r.original">Original</button>
+                <button type="button" role="radio" aria-checked="false" data-variant="suggested" data-i18n="r.suggested">Suggested adjustment</button>
+                <span class="compare-thumb" aria-hidden="true"></span>
+              </div>
+              <div class="read-line" id="readSuggested">
+                <span class="dot" data-state="idle"></span>
+                <div>
+                  <p class="read-status" id="sgStatus"></p>
+                  <p class="read-bound mono" id="sgBound"></p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="applyBtn"><span data-i18n="r.apply">Apply adjustment</span></button>
+            </div>
+            <div class="read-none" id="readNone" hidden>
+              <h4 id="noneTitle"></h4>
+              <p class="read-body" id="noneBody"></p>
+              <ul class="tips" id="noneTips"></ul>
+            </div>
+            <p class="read-note" id="readNote" hidden></p>
+          </div>
+        </div>
+
+        <div class="ed-left">
+          <div class="tabs" role="tablist" aria-label="Editor sections" data-i18n-attr="aria-label:a11y.tabs">
+            <button type="button" role="tab" id="tab-content" aria-controls="panel-content" aria-selected="true"><i class="mono">01</i><span data-i18n="tab.content">Content</span></button>
+            <button type="button" role="tab" id="tab-design" aria-controls="panel-design" aria-selected="false" tabindex="-1"><i class="mono">02</i><span data-i18n="tab.design">Design</span></button>
+            <button type="button" role="tab" id="tab-download" aria-controls="panel-download" aria-selected="false" tabindex="-1"><i class="mono">03</i><span data-i18n="tab.download">Download</span></button>
+          </div>
+
+          <!-- Content -->
+          <div class="panel" id="panel-content" role="tabpanel" aria-labelledby="tab-content">
+            <h3 class="panel-title" data-i18n="c.heading">What should it open?</h3>
+            <div class="chips" id="typeChips" role="radiogroup" aria-labelledby="panel-content-h" data-i18n-attr="aria-label:c.heading" aria-label="What should it open?">
+              <label class="chip-radio"><input type="radio" name="ctype" value="url" checked /><span data-i18n="type.url">Link</span></label>
+              <label class="chip-radio"><input type="radio" name="ctype" value="whatsapp" /><span data-i18n="type.whatsapp">WhatsApp</span></label>
+              <label class="chip-radio"><input type="radio" name="ctype" value="instagram" /><span data-i18n="type.instagram">Instagram</span></label>
+              <label class="chip-radio"><input type="radio" name="ctype" value="menu" /><span data-i18n="type.menu">Digital menu</span></label>
+              <label class="chip-radio"><input type="radio" name="ctype" value="maps" /><span data-i18n="type.maps">Google Maps</span></label>
+              <label class="chip-radio"><input type="radio" name="ctype" value="reviews" /><span data-i18n="type.reviews">Reviews</span></label>
+            </div>
+
+            <div class="field" data-type="url">
+              <label for="fUrl" data-i18n="f.url.label">Link</label>
+              <input id="fUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://yoursite.com" data-i18n-attr="placeholder:f.url.ph" aria-describedby="hUrl eUrl" />
+              <p class="hint" id="hUrl" data-i18n="f.url.hint">HTTP or HTTPS links only.</p>
+              <p class="error" id="eUrl" role="alert"></p>
+            </div>
+            <div class="field" data-type="whatsapp" hidden>
+              <label for="fPhone" data-i18n="f.phone.label">Number with country code</label>
+              <input id="fPhone" type="text" inputmode="tel" autocomplete="off" placeholder="+52 55 1234 5678" data-i18n-attr="placeholder:f.phone.ph" aria-describedby="hPhone ePhone" />
+              <p class="hint" id="hPhone" data-i18n="f.phone.hint">Opens a WhatsApp chat with this number.</p>
+              <p class="error" id="ePhone" role="alert"></p>
+              <label for="fMsg" data-i18n="f.message.label">Message (optional)</label>
+              <textarea id="fMsg" rows="2" maxlength="600" placeholder="Hi! I would like to know more." data-i18n-attr="placeholder:f.message.ph" aria-describedby="eMsg"></textarea>
+              <p class="error" id="eMsg" role="alert"></p>
+            </div>
+            <div class="field" data-type="instagram" hidden>
+              <label for="fUser" data-i18n="f.user.label">Instagram username</label>
+              <input id="fUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourbrand" data-i18n-attr="placeholder:f.user.ph" aria-describedby="hUser eUser" />
+              <p class="hint" id="hUser" data-i18n="f.user.hint">You can also paste the profile link.</p>
+              <p class="error" id="eUser" role="alert"></p>
+            </div>
+            <div class="field" data-type="menu" hidden>
+              <label for="fMenu" data-i18n="f.menu.label">Menu link</label>
+              <input id="fMenu" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://yourmenu.com" data-i18n-attr="placeholder:f.menu.ph" aria-describedby="hMenu eMenu" />
+              <p class="hint" id="hMenu" data-i18n="f.menu.hint">PDF, Drive, Notion or your own site.</p>
+              <p class="error" id="eMenu" role="alert"></p>
+            </div>
+            <div class="field" data-type="maps" hidden>
+              <label for="fPlace" data-i18n="f.maps.label">Place, address or Google Maps link</label>
+              <input id="fPlace" type="text" autocomplete="off" spellcheck="false" placeholder="221B Baker Street, London" data-i18n-attr="placeholder:f.maps.ph" aria-describedby="hPlace ePlace" />
+              <p class="hint" id="hPlace" data-i18n="f.maps.hint">Typing a place creates a Google Maps search link.</p>
+              <p class="error" id="ePlace" role="alert"></p>
+            </div>
+            <div class="field" data-type="reviews" hidden>
+              <label for="fReview" data-i18n="f.reviews.label">Google review link or Place ID</label>
+              <input id="fReview" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://g.page/r/…" data-i18n-attr="placeholder:f.reviews.ph" aria-describedby="hReview eReview" />
+              <p class="hint" id="hReview" data-i18n="f.reviews.hint">Opens the review form for your business.</p>
+              <p class="error" id="eReview" role="alert"></p>
+            </div>
+
+            <div class="dest">
+              <p class="mono dest-label" data-i18n="dest.label">Destination encoded</p>
+              <output class="dest-out mono" id="destOut" for="fUrl fPhone fMsg fUser fMenu fPlace fReview"></output>
+              <p class="dest-info mono" id="destInfo"></p>
+            </div>
+          </div>
+
+          <!-- Design -->
+          <div class="panel" id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden>
+            <fieldset class="group">
+              <legend data-i18n="d.colors">Colors</legend>
+              <div class="color-row">
+                <label for="cFg" data-i18n="d.pattern">Pattern</label>
+                <div class="color-input"><input type="color" id="cFg" value="#0b0c0e" /><input type="text" id="cFgHex" class="mono" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Pattern hex" data-i18n-attr="aria-label:d.patternHex" /></div>
+              </div>
+              <div class="color-row">
+                <label for="cBg" data-i18n="d.background">Background</label>
+                <div class="color-input"><input type="color" id="cBg" value="#ffffff" /><input type="text" id="cBgHex" class="mono" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background hex" data-i18n-attr="aria-label:d.bgHex" /></div>
+              </div>
+              <p class="contrast mono" id="contrastOut"></p>
+              <p class="warn" id="contrastWarn" hidden></p>
+              <label class="switch"><input type="checkbox" id="gradOn" /><span class="switch-ui" aria-hidden="true"></span><span data-i18n="d.gradient">Gradient on the pattern</span></label>
+              <div id="gradBox" hidden>
+                <div class="color-row">
+                  <label for="cFg2" data-i18n="d.second">Second color</label>
+                  <div class="color-input"><input type="color" id="cFg2" value="#1b2bd1" /><input type="text" id="cFg2Hex" class="mono" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Second color hex" data-i18n-attr="aria-label:d.secondHex" /></div>
+                </div>
+                <div class="range"><label for="gAngle" data-i18n="d.angle">Angle</label><output class="mono" id="gAngleOut"></output><input type="range" id="gAngle" min="0" max="360" step="5" value="45" /></div>
+              </div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend data-i18n="d.modules">Modules</legend>
+              <div class="chips icons" id="shapeChips" role="radiogroup" aria-label="Modules" data-i18n-attr="aria-label:d.modules">
+                <label class="chip-radio"><input type="radio" name="shape" value="square" checked /><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg><span data-i18n="shape.square">Square</span></label>
+                <label class="chip-radio"><input type="radio" name="shape" value="rounded" /><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.6"/><rect x="13" y="3" width="8" height="8" rx="2.6"/><rect x="3" y="13" width="8" height="8" rx="2.6"/><rect x="13" y="13" width="8" height="8" rx="2.6"/></svg><span data-i18n="shape.rounded">Rounded</span></label>
+                <label class="chip-radio"><input type="radio" name="shape" value="dot" /><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="4"/><circle cx="17" cy="7" r="4"/><circle cx="7" cy="17" r="4"/><circle cx="17" cy="17" r="4"/></svg><span data-i18n="shape.dot">Dots</span></label>
+                <label class="chip-radio"><input type="radio" name="shape" value="diamond" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5 11.5 7 7 11.5 2.5 7zM17 2.5l4.5 4.5-4.5 4.5L12.5 7zM7 12.5 11.5 17 7 21.5 2.5 17zM17 12.5l4.5 4.5-4.5 4.5-4.5-4.5z"/></svg><span data-i18n="shape.diamond">Diamond</span></label>
+              </div>
+              <div class="range"><label for="dFill" data-i18n="d.fill">Module size</label><output class="mono" id="dFillOut"></output><input type="range" id="dFill" min="60" max="100" step="1" value="100" /></div>
+              <p class="legend-sub" data-i18n="d.eyes">Corner markers</p>
+              <div class="chips icons" id="eyeChips" role="radiogroup" aria-label="Corner markers" data-i18n-attr="aria-label:d.eyes">
+                <label class="chip-radio"><input type="radio" name="eye" value="square" checked /><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M2 2h20v20H2zM6 6v12h12V6z"/><rect x="9" y="9" width="6" height="6"/></svg><span data-i18n="eye.square">Square</span></label>
+                <label class="chip-radio"><input type="radio" name="eye" value="rounded" /><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM8 6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/><rect x="9" y="9" width="6" height="6" rx="1.6"/></svg><span data-i18n="eye.rounded">Rounded</span></label>
+                <label class="chip-radio"><input type="radio" name="eye" value="circle" /><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/><circle cx="12" cy="12" r="3.2"/></svg><span data-i18n="eye.circle">Circle</span></label>
+                <label class="chip-radio"><input type="radio" name="eye" value="leaf" /><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M13 2h8.5a.5.5 0 0 1 .5.5V11a11 11 0 0 1-11 11H2.5a.5.5 0 0 1-.5-.5V13A11 11 0 0 1 13 2zm-1.5 4A5.5 5.5 0 0 0 6 11.5V18h6.5a5.5 5.5 0 0 0 5.5-5.5V6z"/><path d="M12 9h4v3.5a3.5 3.5 0 0 1-3.5 3.5H9v-3.5A3.5 3.5 0 0 1 12.5 9z"/></svg><span data-i18n="eye.leaf">Leaf</span></label>
+              </div>
+              <p class="hint" data-i18n="d.protect">Corner markers, timing and alignment patterns stay solid.</p>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend data-i18n="d.logo">Center logo</legend>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="logoBtn"><span data-i18n="d.logoAdd">Add logo</span></button>
+                <button type="button" class="btn btn-quiet btn-sm" id="logoRemove" hidden><span data-i18n="d.logoRemove">Remove logo</span></button>
+                <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+              </div>
+              <div id="logoBox" hidden>
+                <div class="range"><label for="logoSize" data-i18n="d.logoSize">Logo size</label><output class="mono" id="logoSizeOut"></output><input type="range" id="logoSize" min="10" max="30" step="1" value="20" /></div>
+                <p class="hint" data-i18n="d.logoNote">With a logo the code uses the highest error correction.</p>
+              </div>
+              <p class="error" id="eLogo" role="alert"></p>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend data-i18n="d.size">QR size in the canvas</legend>
+              <div class="range"><label for="qrScale" class="sr-only" data-i18n="d.size">QR size in the canvas</label><output class="mono" id="qrScaleOut"></output><input type="range" id="qrScale" min="50" max="100" step="1" value="84" /></div>
+              <p class="hint" data-i18n="d.quiet">A free margin of 4 modules is always kept around the code.</p>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend data-i18n="p.title">Integrated photo</legend>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="photoBtn"><span data-i18n="p.add">Upload photo</span></button>
+                <button type="button" class="btn btn-quiet btn-sm" id="photoSample"><span data-i18n="p.sample">Use sample photo</span></button>
+                <button type="button" class="btn btn-quiet btn-sm" id="photoRemove" hidden><span data-i18n="p.remove">Remove photo</span></button>
+                <input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden />
+              </div>
+              <p class="hint" data-i18n="p.private">Processed in your browser. Never uploaded.</p>
+              <p class="error" id="ePhoto" role="alert"></p>
+              <div id="photoBox" hidden>
+                <div class="range"><label for="pIntensity" data-i18n="p.intensity">Image intensity</label><output class="mono" id="pIntensityOut"></output><input type="range" id="pIntensity" min="10" max="100" step="1" value="100" /></div>
+                <div class="range"><label for="pVeil" data-i18n="p.veil">Light layer</label><output class="mono" id="pVeilOut"></output><input type="range" id="pVeil" min="0" max="90" step="1" value="0" /></div>
+                <p class="hint" data-i18n="p.veilHint">Lightens the area behind the pattern.</p>
+                <div class="range"><label for="pScale" data-i18n="p.scale">Scale</label><output class="mono" id="pScaleOut"></output><input type="range" id="pScale" min="100" max="300" step="1" value="100" /></div>
+                <div class="range"><label for="pX" data-i18n="p.x">Horizontal position</label><output class="mono" id="pXOut"></output><input type="range" id="pX" min="-100" max="100" step="1" value="0" /></div>
+                <div class="range"><label for="pY" data-i18n="p.y">Vertical position</label><output class="mono" id="pYOut"></output><input type="range" id="pY" min="-100" max="100" step="1" value="0" /></div>
+              </div>
+            </fieldset>
+
+            <button type="button" class="btn btn-quiet btn-sm" id="resetDesign"><span data-i18n="d.reset">Reset design</span></button>
+          </div>
+
+          <!-- Download -->
+          <div class="panel" id="panel-download" role="tabpanel" aria-labelledby="tab-download" hidden>
+            <fieldset class="group">
+              <legend data-i18n="dl.res">File resolution</legend>
+              <div class="chips" id="resChips" role="radiogroup" aria-label="File resolution" data-i18n-attr="aria-label:dl.res">
+                <label class="chip-radio"><input type="radio" name="res" value="512" /><span class="mono">512</span></label>
+                <label class="chip-radio"><input type="radio" name="res" value="1024" checked /><span class="mono">1024</span></label>
+                <label class="chip-radio"><input type="radio" name="res" value="2048" /><span class="mono">2048</span></label>
+                <label class="chip-radio"><input type="radio" name="res" value="4096" /><span class="mono">4096</span></label>
+                <label class="chip-radio"><input type="radio" name="res" value="custom" /><span data-i18n="dl.custom">Custom</span></label>
+                <label class="chip-radio"><input type="radio" name="res" value="print" /><span data-i18n="dl.print">For print</span></label>
+              </div>
+              <div class="field" id="customBox" hidden>
+                <label for="customPx" data-i18n="dl.customPx">Pixels (64 to 8192)</label>
+                <input id="customPx" class="mono" type="text" inputmode="numeric" autocomplete="off" value="1500" aria-describedby="ePx" />
+                <p class="error" id="ePx" role="alert"></p>
+              </div>
+              <div class="print-box" id="printBox" hidden>
+                <p class="legend-sub" data-i18n="dl.printTitle">Print size</p>
+                <div class="print-grid">
+                  <div class="field"><label for="printCm"><span data-i18n="dl.width">Printed width</span> (<span data-i18n="dl.cm">cm</span>)</label><input id="printCm" class="mono" type="text" inputmode="decimal" autocomplete="off" value="4" aria-describedby="eCm" /></div>
+                  <div class="field"><label for="printPpi" data-i18n="dl.ppi">Resolution (ppi)</label>
+                    <select id="printPpi" class="mono"><option value="72">72</option><option value="150">150</option><option value="300" selected>300</option><option value="600">600</option></select></div>
+                </div>
+                <p class="error" id="eCm" role="alert"></p>
+                <p class="print-result mono" id="printEquiv"></p>
+                <p class="print-sub mono" id="printModule"></p>
+                <p class="warn" id="printWarn" hidden></p>
+              </div>
+              <dl class="sum mono">
+                <div><dt data-i18n="dl.sum.qr">QR in the canvas</dt><dd id="sumQr"></dd></div>
+                <div><dt data-i18n="dl.sum.file">File resolution</dt><dd id="sumFile"></dd></div>
+                <div><dt data-i18n="dl.sum.print">Printed size</dt><dd id="sumPrint"></dd></div>
+              </dl>
+            </fieldset>
+
+            <div class="dl-actions">
+              <button type="button" class="btn btn-primary" id="dlPng"><span data-i18n="dl.png">Download PNG</span></button>
+              <button type="button" class="btn btn-secondary" id="dlSvg"><span data-i18n="dl.svg">Download SVG</span></button>
+            </div>
+            <p class="hint" data-i18n="dl.svgNote">SVG keeps the pattern as vectors. Photo and logo are embedded.</p>
+            <p class="dl-status" id="dlStatus" role="status" aria-live="polite"></p>
+            <p class="dl-check" id="dlCheck" hidden></p>
+            <p class="error" id="dlErr" role="alert"></p>
+            <div class="after-dl" id="afterDl" hidden>
+              <p data-i18n="dl.after">Need something designed for your business?</p>
+              <a class="link-arrow" id="afterLink" href="#" target="_blank" rel="noopener"><span data-i18n="dl.visit">Visit Viacold</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Viacold ===== -->
+    <section class="closing" id="viacold" aria-labelledby="clTitle">
+      <div class="closing-card">
+        <div class="closing-logo">
+          <img src="./src/assets/viacold-logo.webp" width="1254" height="1254" alt="Viacold logo" data-i18n-attr="alt:cl.logoAlt" loading="lazy" decoding="async" />
+        </div>
+        <div class="closing-text">
+          <p class="eyebrow mono" data-i18n="cl.eyebrow">Viacold</p>
+          <h2 id="clTitle" data-i18n="cl.title">Digital solutions for every kind of business.</h2>
+          <p class="closing-body" data-i18n="cl.body">QR Studio is a free tool from Viacold. No sign-up, no watermark. We build for our clients the same way: careful, fast and clear.</p>
+          <ul class="facts mono">
+            <li data-i18n="cl.f1">Free</li><li data-i18n="cl.f2">No sign-up</li><li data-i18n="cl.f3">No watermark</li><li data-i18n="cl.f4">Runs in your browser</li>
+          </ul>
+          <a class="btn btn-primary" id="viacoldLink" href="#" target="_blank" rel="noopener" hidden><span data-i18n="cl.cta">Visit Viacold</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer mono">
+    <span>QR Studio <b data-i18n="brand.by">by Viacold</b></span>
+    <span data-i18n="ft.privacy">Your links and images never leave your device.</span>
+    <span id="year" data-i18n="ft.rights" data-i18n-vars='{"year":2026}'>© 2026 Viacold</span>
+  </footer>
+
+  <!-- Hidden: shared canvas that flies between the cover, the label and the editor preview -->
+  <div class="fly" id="fly" aria-hidden="true"><canvas id="flyCanvas"></canvas></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
