@@ -1,7 +1,7 @@
 /**
  * Page-wide reticle drawn on a fixed canvas. Its pitch equals the cover QR's module size, so the
  * grid, the giant QR and the layout all share one lattice. During the intro it also draws the
- * three neon corner brackets, the tiles that snap in by groups and the scan that builds the header.
+ * three emerald corner brackets, the tiles that snap in by groups and the scan that builds the header.
  */
 import { clamp, easeOut, smooth, rng } from './art.js';
 
@@ -93,7 +93,7 @@ export function createBg(canvas) {
       }
     }
 
-    // three neon brackets define the lattice, then hand over to the QR markers
+    // three emerald brackets define the lattice, then hand over to the QR markers
     if (t < 1.05) {
       const out = Math.min(W, H) * 0.4;
       fins.forEach((f, k) => {
@@ -108,8 +108,8 @@ export function createBg(canvas) {
         ctx.translate(cx + dx * (1 - e) * out, cy + dy * (1 - e) * out);
         ctx.scale(sc, sc);
         const h = f.s / 2, arm = f.s * 0.36, th = u * 0.55;
-        ctx.shadowColor = `rgba(182,255,53,${0.8 * al})`; ctx.shadowBlur = 18;
-        ctx.fillStyle = `rgba(182,255,53,${al})`;
+        ctx.shadowColor = `rgba(15,148,96,${0.8 * al})`; ctx.shadowBlur = 18;
+        ctx.fillStyle = `rgba(15,148,96,${al})`;
         for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
           const px = sx * h, py = sy * h;
           ctx.fillRect(sx < 0 ? px : px - arm, sy < 0 ? py : py - th, arm, th);

@@ -102,7 +102,7 @@ export function drawArt(ctx, W, qr, art, st = {}) {
   ctx.globalAlpha = alpha;
   ctx.translate(W / 2, W / 2); ctx.scale(shrink, shrink); ctx.translate(-W / 2, -W / 2);
 
-  // soft neon glow behind the three finder markers
+  // soft emerald glow behind the three finder markers
   const gl = clamp(a * 3) * glow;
   if (gl > 0) {
     ctx.save();
@@ -110,13 +110,13 @@ export function drawArt(ctx, W, qr, art, st = {}) {
     for (const [fx, fy] of [[0, 0], [n - 7, 0], [0, n - 7]]) {
       const cx = (fx + 1 + 3.5) * u, cy = (fy + 1 + 3.5) * u;
       const rg = ctx.createRadialGradient(cx, cy, u, cx, cy, u * 7.5);
-      rg.addColorStop(0, `rgba(182,255,53,${0.2 * gl})`); rg.addColorStop(1, 'rgba(182,255,53,0)');
+      rg.addColorStop(0, `rgba(15,148,96,${0.2 * gl})`); rg.addColorStop(1, 'rgba(15,148,96,0)');
       ctx.fillStyle = rg; ctx.fillRect(cx - u * 8, cy - u * 8, u * 16, u * 16);
     }
     ctx.restore();
   }
 
-  const gGraph = new Path2D(), gLit = new Path2D(), gNeon = new Path2D(), gHi = new Path2D(), gEdge = new Path2D();
+  const gGraph = new Path2D(), gLit = new Path2D(), gFinder = new Path2D(), gHi = new Path2D(), gEdge = new Path2D();
   const cyan = [];
   const pr = 3.4;
   for (let y = 0; y < n; y++) {
@@ -135,7 +135,7 @@ export function drawArt(ctx, W, qr, art, st = {}) {
       const cx = (x + 1.5) * u, cy = (y + 1.5) * u;
       const dark = qr.dark[i] === 1, f = isFin(x, y);
       const tx = cx - s / 2, ty = cy - s / 2;
-      const target = dark ? (f ? gNeon : gLit) : gGraph;
+      const target = dark ? (f ? gFinder : gLit) : gGraph;
       rrect(target, tx, ty, s, s, rad);
       if (dark) rrect(gHi, tx + s * 0.1, ty + s * 0.06, s * 0.8, Math.max(1, s * 0.07), 1);
       else rrect(gEdge, tx + 0.5, ty + 0.5, s - 1, s - 1, rad);
@@ -152,8 +152,8 @@ export function drawArt(ctx, W, qr, art, st = {}) {
   lg.addColorStop(0, '#ffffff'); lg.addColorStop(1, '#bcc3c9');
   ctx.fillStyle = lg; ctx.fill(gLit);
   const ng = ctx.createLinearGradient(0, 0, W, W);
-  ng.addColorStop(0, '#d6ff80'); ng.addColorStop(1, '#a3ee1a');
-  ctx.fillStyle = ng; ctx.fill(gNeon);
+  ng.addColorStop(0, '#2bc48a'); ng.addColorStop(1, '#0f9460');
+  ctx.fillStyle = ng; ctx.fill(gFinder);
   ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill(gHi);
   if (cyan.length) {
     ctx.lineWidth = Math.max(1.5, u * 0.07);

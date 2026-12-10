@@ -86,6 +86,9 @@ Decisiones relevantes:
 - **Los ajustes sugeridos se verifican en el tamaño elegido y en tamaños vecinos** antes de ofrecerse, para no proponer un diseño que apenas pasa en un tamaño exacto. Se cambia primero la intensidad de la imagen y la capa de luz, después los colores.
 - **Tamaño en el lienzo ≠ resolución del archivo ≠ medida de impresión.** La pestaña *Descarga* los muestra por separado (p. ej. 4 cm a 300 ppp ≈ 472 px, y la prueba se hace a ese tamaño).
 - **Pruebas por encima de 2048 px** se hacen a 2048 px (el diseño escala sin cambios) y la interfaz lo indica.
+- **El scroll no dirige la animación, solo la dispara.** La escena fija se divide en tres capítulos (portada → etiqueta, foto entre los módulos, llegada al editor). La posición del scroll solo decide cuáles están activos, con una banda muerta en cada umbral para que no parpadeen. Cada capítulo corre en su propio reloj (`RUN` en `src/ui/stage.js`: 1,25 s, 1,4 s y 0,95 s), así que quien baja despacio y quien baja de golpe ven lo mismo y nada se queda a medias. Se puede volver atrás y se revierte con la misma duración. Al abrir la página a mitad (recarga o `#editor`) el estado se coloca de golpe.
+- **Color.** El acento es un verde esmeralda profundo con el matiz del logo (≈155°): `--emerald` (`#0f9460`, 5,1:1 sobre el fondo, apto para texto) y `--emerald-deep` / `--emerald-ink` para rellenos con texto blanco (≥ 4,9:1 en todo el degradado del botón). Están en `src/styles/base.css`.
+- **La foto de la demo** (paisaje de atardecer de la etiqueta) se dibuja en código, `makeSamplePhoto()` en `src/ui/art.js`: no hay archivo de imagen, ni licencias, ni formatos que soportar.
 
 ## Pendiente / límites conocidos
 

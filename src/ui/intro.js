@@ -1,6 +1,6 @@
 /**
  * ~3 s intro that assembles the real interface (not a loader):
- *   0.0–0.5  three neon brackets land where a QR's finder markers sit and define the reticle
+ *   0.0–0.5  three emerald brackets land where a QR's finder markers sit and define the reticle
  *   0.5–1.4  modules fill the reticle by groups; some snap in with a cyan edge, others become graphite surfaces
  *   1.4–2.3  the reticle builds the Viacold signature, the header and the giant QR; the headline rises
  *   2.3–3.0  glow settles, the primary button appears, the cover is ready

@@ -410,6 +410,87 @@ await run('If the animation is interrupted the UI stays usable', async () => {
   await ctx.close();
 });
 
+/* ===== 3c. Scroll chapters play on their own clock, whatever the scroll speed ===== */
+await run('Scroll chapters: slow, fast, back up, deep links', async () => {
+  const ctx = await newCtx({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => sessionStorage.setItem('qrs.intro', '1'));
+  const page = await ctx.newPage(); watch(page, bag);
+  await page.goto(site.url, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__qrs && window.__qrs.stage && !document.documentElement.classList.contains('intro-run'));
+  await page.waitForTimeout(400);
+  const len = await page.evaluate(() => document.getElementById('top').offsetHeight - innerHeight);
+  const read = (pg = page) => pg.evaluate(() => { const s = window.__qrs.stage.state(); return { hd: s.hd, rv: s.rv, de: s.de, moving: s.moving, fly: document.documentElement.classList.contains('fly-on') }; });
+  // A hand on the scrollbar: 6 px every 20 ms (~300 px/s), then it stops.
+  const slowTo = (frac) => page.evaluate(async (goal) => {
+    while (Math.abs(scrollY - goal) > 1) { window.scrollBy(0, Math.sign(goal - scrollY) * Math.min(6, Math.abs(goal - scrollY))); await new Promise((r) => setTimeout(r, 20)); }
+  }, Math.round(frac * len));
+  // Time until nothing moves any more once the scroll has stopped (the page keeps animating by itself).
+  // The page uses smooth scrolling, so the scroll position itself must be still for 150 ms before we trust "not moving".
+  const settled = async (pg = page, limit = 5200) => {
+    const t0 = Date.now();
+    await pg.waitForTimeout(80);
+    await pg.waitForFunction(() => {
+      const now = performance.now();
+      if (window.__lastY !== window.scrollY) { window.__lastY = window.scrollY; window.__lastYT = now; return false; }
+      return now - window.__lastYT > 150 && !window.__qrs.stage.state().moving;
+    }, null, { timeout: limit, polling: 40 }).catch(() => {});
+    return { ...(await read(pg)), ms: Date.now() - t0 };
+  };
+  const stops = [
+    [0.045, { hd: 0, rv: 0 }, 'just short of the first threshold nothing moves'],
+    [0.08, { hd: 1, rv: 0 }, 'a hair past it the label arrives complete', 'chap-label'],
+    [0.28, { hd: 1, rv: 0 }, 'short of the second threshold the photo stays hidden'],
+    [0.34, { hd: 1, rv: 1 }, 'a hair past it the photo is fully revealed', 'chap-revealed'],
+    [0.6, { hd: 1, rv: 1 }, 'in the middle of the pinned stretch everything stays on'],
+    [0.27, { hd: 1, rv: 1 }, 'back up inside the dead band: still revealed (no flicker)'],
+    [0.2, { hd: 1, rv: 0 }, 'back above the threshold: the photo hides again'],
+    [0.045, { hd: 1, rv: 0 }, 'back inside the first dead band: the label stays'],
+    [0.01, { hd: 0, rv: 0 }, 'back on the cover: it returns complete', 'chap-cover'],
+  ];
+  for (const [frac, want, label, shot] of stops) {
+    await slowTo(frac);
+    const s = await settled();
+    if (shot) await page.screenshot({ path: join(OUT, shot + '.png') });
+    check(`${label} (${Math.round(frac * 100)} %)`, s.hd === want.hd && s.rv === want.rv && s.de === 0 && s.ms <= 3000, `hd ${s.hd} · rv ${s.rv} · de ${s.de} · settled ${s.ms} ms`);
+  }
+
+  // A fling (straight to the middle in one frame) ends where the slow scroll ended.
+  await page.evaluate(() => scrollTo(0, 0)); await settled();
+  await page.evaluate((y) => scrollTo(0, y), Math.round(0.6 * len));
+  const fl = await settled();
+  check('a fling ends in the same state as the slow scroll', fl.hd === 1 && fl.rv === 1 && fl.de === 0 && fl.ms <= 3600, `hd ${fl.hd} · rv ${fl.rv} · settled ${fl.ms} ms`);
+  const lbOpacity = await page.evaluate(() => +getComputedStyle(document.getElementById('label')).opacity);
+  const hcOpacity = await page.evaluate(() => +getComputedStyle(document.getElementById('heroCopy')).opacity);
+  check('copy swapped: label visible, cover text gone', lbOpacity > 0.99 && hcOpacity < 0.01, `label ${lbOpacity} · cover text ${hcOpacity}`);
+
+  // Reaching the editor: the QR lands on the preview and the flying copy steps aside; coming back restores it.
+  await page.evaluate(() => document.getElementById('editor').scrollIntoView());
+  const ed = await settled();
+  const land = await page.evaluate(() => +getComputedStyle(document.getElementById('slotEditor')).getPropertyValue('--land'));
+  check('editor reached: QR landed on the preview, flying copy hidden', ed.de === 1 && !ed.fly && land > 0.99, `de ${ed.de} · fly ${ed.fly} · land ${land} · settled ${ed.ms} ms`);
+  await page.evaluate((y) => scrollTo(0, y), Math.round(0.6 * len));
+  const back = await settled();
+  check('back up from the editor: the QR returns to the label', back.de === 0 && back.fly && back.hd === 1 && back.rv === 1, `de ${back.de} · fly ${back.fly} · settled ${back.ms} ms`);
+
+  // Reload in the middle of the page: browser restores the scroll and the page ends complete.
+  await page.evaluate((y) => scrollTo(0, y), Math.round(0.6 * len)); await settled();
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => window.__qrs && window.__qrs.stage);
+  const rl = await settled();
+  check('reload mid-page ends complete (label and photo)', rl.hd === 1 && rl.rv === 1 && rl.ms <= 3600, `hd ${rl.hd} · rv ${rl.rv} · settled ${rl.ms} ms`);
+  await ctx.close();
+
+  // A link straight to #editor in a fresh tab.
+  const ctx2 = await newCtx({ viewport: { width: 1280, height: 800 } });
+  await ctx2.addInitScript(() => sessionStorage.setItem('qrs.intro', '1'));
+  const p2 = await ctx2.newPage(); watch(p2, bag);
+  await p2.goto(site.url + '#editor', { waitUntil: 'load' });
+  await p2.waitForFunction(() => window.__qrs && window.__qrs.stage);
+  const dl = await settled(p2);
+  check('opening the page on #editor ends complete, nothing stuck mid-way', dl.hd === 1 && dl.rv === 1 && dl.de === 1 && !dl.fly, `hd ${dl.hd} · rv ${dl.rv} · de ${dl.de} · fly ${dl.fly}`);
+  await ctx2.close();
+});
+
 await run('Keyboard navigation', async () => {
   const ctx = await newCtx(); await ctx.addInitScript(() => sessionStorage.setItem('qrs.intro', '1'));
   const page = await ctx.newPage(); watch(page, bag);
@@ -451,7 +532,8 @@ await run('Mobile layout (390×844, touch)', async () => {
   check('signature "by Viacold" is visible on the mobile cover', !!sig && sig.y + sig.height < 844 && await page.locator('#heroCopy .signature').isVisible(), JSON.stringify(sig));
   await page.screenshot({ path: join(OUT, 'm-cover.png') });
   await page.evaluate(() => window.__qrs.stage.scrollToDemo());
-  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => { const s = window.__qrs.stage.state(); return s.hd === 1 && s.rv === 1 && !s.moving; }, null, { timeout: 9000 });
+  await page.waitForTimeout(300);
   await page.screenshot({ path: join(OUT, 'm-demo-original.png') });
   const before = await page.locator('#demoChip').textContent();
   await page.getByRole('button', { name: /label|etiqueta/i }).first().tap();

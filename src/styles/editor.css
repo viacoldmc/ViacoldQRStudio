@@ -73,7 +73,7 @@
 .print-box .legend-sub { margin-top: 0; }
 .print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .print-grid .field { margin-top: 0; }
-.print-result { margin-top: 12px; font-size: 1rem; color: var(--neon); }
+.print-result { margin-top: 12px; font-size: 1rem; color: var(--emerald); }
 .print-sub { font-size: 0.75rem; color: var(--dim); margin: 4px 0 8px; }
 .sum { margin-top: 20px; display: grid; gap: 1px; border-radius: 12px; overflow: hidden; background: var(--line); box-shadow: inset 0 0 0 1px var(--line); }
 .sum > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 14px; background: var(--g1); font-size: 0.78rem; flex-wrap: wrap; }
@@ -82,7 +82,7 @@
 .dl-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; margin-bottom: 12px; }
 .dl-status { margin-top: 12px; font-size: 0.875rem; color: var(--cold); min-height: 1.4em; }
 .dl-check { margin-top: 6px; font-size: 0.8125rem; padding: 8px 12px; border-radius: 8px; }
-.dl-check[data-ok='true'] { color: var(--neon); background: rgba(182, 255, 53, 0.08); box-shadow: inset 0 0 0 1px rgba(182, 255, 53, 0.3); }
+.dl-check[data-ok='true'] { color: var(--emerald); background: rgba(15, 148, 96, 0.08); box-shadow: inset 0 0 0 1px rgba(15, 148, 96, 0.3); }
 .dl-check[data-ok='false'] { color: var(--amber); background: rgba(255, 184, 77, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 184, 77, 0.3); }
 .after-dl { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; color: var(--dim); font-size: 0.875rem; }
 
@@ -101,7 +101,7 @@
 .closing-body { color: var(--dim); max-width: 36em; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; }
 .facts li { font-size: 0.75rem; padding: 7px 12px; border-radius: 8px; color: var(--cold); box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(255, 255, 255, 0.03); }
-.facts li::before { content: '■ '; color: var(--neon); font-size: 0.6rem; vertical-align: 1px; }
+.facts li::before { content: '■ '; color: var(--emerald); font-size: 0.6rem; vertical-align: 1px; }
 
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 26px var(--pad) calc(30px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: 0.72rem; color: var(--mute); background: var(--carbon); }
 .site-footer b { color: var(--cold); font-weight: 500; }

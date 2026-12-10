@@ -9,15 +9,16 @@ main, .site-footer { position: relative; z-index: 1; }
 }
 .site-header.scrolled { background: rgba(11, 12, 14, 0.78); backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 1px 0 var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; margin-right: auto; min-width: 0; }
-.brand-mark { width: 26px; height: 26px; color: var(--neon); flex: none; }
+.brand-mark { width: 26px; height: 26px; color: var(--emerald); flex: none; }
 .brand-name { font-family: var(--font-d); font-weight: 800; font-size: 1.15rem; letter-spacing: 0.01em; white-space: nowrap; }
 .brand-by { font-family: var(--font-m); font-size: 0.72rem; color: var(--dim); padding: 3px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-2); white-space: nowrap; }
 .site-nav { display: flex; gap: 6px; }
 .site-nav a { text-decoration: none; font-size: 0.875rem; font-weight: 600; color: var(--dim); padding: 9px 14px; border-radius: 9px; transition: color 0.2s, background 0.2s; }
 .site-nav a:hover { color: var(--cold); background: rgba(255, 255, 255, 0.05); }
 
-/* ---------- Scene (pinned cover + demo) ---------- */
-.scene { position: relative; height: 400vh; }
+/* ---------- Scene (pinned cover + demo) ----------
+   The pinned stretch is only the time you spend with the demo: the chapters play on their own clock. */
+.scene { position: relative; height: 240vh; }
 .stage { --s: min(76svh, 46vw); position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 .stage > * { position: absolute; }
 
@@ -31,12 +32,12 @@ main, .site-footer { position: relative; z-index: 1; }
 }
 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.06em 0.16em; margin: -0.04em -0.06em -0.16em; }
 .wi { display: inline-block; transform: translateY(calc((1 - var(--p, 1)) * 112%)); will-change: transform; }
-.wi.accent { color: var(--neon); text-shadow: 0 0 36px rgba(182, 255, 53, 0.35); }
+.wi.accent { color: var(--emerald); text-shadow: 0 0 36px rgba(15, 148, 96, 0.35); }
 .hero-sub { color: var(--dim); font-size: clamp(1rem, 1.25vw, 1.15rem); max-width: 34em; margin-bottom: 30px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .signature { margin-top: 34px; display: flex; align-items: center; gap: 12px; font-size: 0.78rem; color: var(--mute); letter-spacing: 0.06em; }
 .signature b { color: var(--cold); font-weight: 500; }
-.sig-dash { width: 28px; height: 2px; background: var(--neon); }
+.sig-dash { width: 28px; height: 2px; background: var(--emerald); }
 
 .slot { display: block; padding: 0; border: 0; background: none; }
 .slot-canvas { width: 100%; height: 100%; display: none; }

@@ -2,7 +2,9 @@
   --carbon: #0b0c0e;
   --steel: #25282c;
   --cold: #f2f4f5;
-  --neon: #b6ff35;
+  --emerald: #0f9460;
+  --emerald-deep: #0b7a55;
+  --emerald-ink: #075e43;
   --cyan: #42e8ff;
   --amber: #ffb84d;
   --red: #ff6b6b;
@@ -76,10 +78,10 @@ a { color: inherit; }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; transform: none; }
 
 .btn-primary {
-  background: linear-gradient(180deg, #cbff5f 0%, var(--neon) 46%, #9fe61f 100%); color: #0b0c0e;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(182, 255, 53, 0.55), 0 10px 34px -10px rgba(182, 255, 53, 0.6);
+  background: linear-gradient(180deg, #0e8157 0%, var(--emerald-deep) 46%, var(--emerald-ink) 100%); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(15, 148, 96, 0.55), 0 10px 34px -10px rgba(15, 148, 96, 0.6);
 }
-.btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(182, 255, 53, 0.8), 0 14px 44px -8px rgba(182, 255, 53, 0.75); transform: translateY(-1px); }
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -2px 0 rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(15, 148, 96, 0.8), 0 14px 44px -8px rgba(15, 148, 96, 0.75); transform: translateY(-1px); }
 .btn-primary:active { transform: translateY(1px) scale(0.985); }
 .btn-secondary {
   background: linear-gradient(180deg, #2c3036, #202327); color: var(--cold);
@@ -101,7 +103,7 @@ a { color: inherit; }
   font-family: var(--font-m); font-size: 0.74rem; line-height: 1.2; border: 1px solid var(--line-2); color: var(--dim); background: rgba(255, 255, 255, 0.03);
 }
 .chip::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: currentColor; flex: none; }
-.chip[data-state='ok'] { color: var(--neon); border-color: rgba(182, 255, 53, 0.45); background: rgba(182, 255, 53, 0.09); }
+.chip[data-state='ok'] { color: var(--emerald); border-color: rgba(15, 148, 96, 0.45); background: rgba(15, 148, 96, 0.09); }
 .chip[data-state='fail'] { color: var(--red); border-color: rgba(255, 107, 107, 0.45); background: rgba(255, 107, 107, 0.09); }
 .chip[data-state='fragile'] { color: var(--amber); border-color: rgba(255, 184, 77, 0.45); background: rgba(255, 184, 77, 0.09); }
 .chip[data-state='checking'] { color: var(--cyan); border-color: rgba(66, 232, 255, 0.4); background: rgba(66, 232, 255, 0.08); }
@@ -109,7 +111,7 @@ a { color: inherit; }
 @keyframes blink { 50% { opacity: 0.25; } }
 
 .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--g5); flex: none; margin-top: 6px; }
-.dot[data-state='ok'] { background: var(--neon); box-shadow: 0 0 12px rgba(182, 255, 53, 0.6); }
+.dot[data-state='ok'] { background: var(--emerald); box-shadow: 0 0 12px rgba(15, 148, 96, 0.6); }
 .dot[data-state='fail'] { background: var(--red); box-shadow: 0 0 12px rgba(255, 107, 107, 0.5); }
 .dot[data-state='fragile'] { background: var(--amber); box-shadow: 0 0 12px rgba(255, 184, 77, 0.5); }
 .dot[data-state='checking'] { background: var(--cyan); animation: blink 1s steps(2, jump-none) infinite; }

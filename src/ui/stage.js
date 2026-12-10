@@ -1,13 +1,24 @@
 /**
  * Scroll choreography. One canvas ("fly") holds the QR for the whole page:
  *   cover slot  →  label slot (photo revealed between modules)  →  editor preview slot.
- * It always interpolates between the live rectangles of those slots, so the motion stays
- * continuous whatever the scroll speed, and it falls back to static canvases without motion.
+ * It always interpolates between the live rectangles of those slots and falls back to static
+ * canvases without motion.
+ *
+ * Time-based chapters: the scroll position only decides which chapter is "on" (with a little
+ * hysteresis so it never flickers at a threshold). Each chapter then plays on its own clock, so a
+ * slow scroller and a fling end in the same place, and nothing is ever left half-drawn.
+ *   hd  cover → label (copy swap and the QR flying to the label)
+ *   rv  the photo showing between the modules (starts once the label has arrived)
+ *   de  label → editor preview (starts as the preview comes into view)
  */
 import { clamp, lerp, smooth, drawArt } from './art.js';
 import { buildScene, drawScene, layout } from '../qr/compose.js';
 
 const $ = (id) => document.getElementById(id);
+
+/** Seconds a chapter takes to run 0 → 1 (and 1 → 0 when you scroll back). */
+const RUN = { hd: 1.25, rv: 1.4, de: 0.95 };
+const KEYS = Object.keys(RUN);
 
 export function createStage({ qr, art }) {
   const root = document.documentElement;
@@ -22,6 +33,10 @@ export function createStage({ qr, art }) {
   let B = 1000, dpr = 1, raf = 0, intro = null, pointer = null;
   let models = null, variantMix = 0, variantTarget = 0, variantT0 = 0, variantFrom = 0;
   let last = { key: '' };
+  const cur = { hd: 0, rv: 0, de: 0 };
+  const on = { hd: false, rv: false, de: false };
+  const aim = { hd: 0, rv: 0, de: 0 };
+  let primed = false, lastT = 0;
   const listeners = [];
 
   const rect = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
@@ -72,30 +87,58 @@ export function createStage({ qr, art }) {
     }
     if (!motion()) { drawStatic(); return; }
 
+    // 1) Scroll only picks the chapters that are on (thresholds are on/off, so there is a dead band).
     const y = window.scrollY, vh = M.vh;
     const p = clamp((y - M.sceneTop) / Math.max(1, M.sceneH - vh));
-    const endY = M.sceneTop + M.sceneH - vh;
+    const er = rect(el.slotEditor);
+    on.hd = p > (on.hd ? 0.03 : 0.06);
+    on.rv = p > (on.rv ? 0.24 : 0.3);
+    on.de = er.w > 0 && er.y < vh * (on.de ? 0.97 : 0.9);
+    const goal = {
+      hd: on.hd || on.de ? 1 : 0,
+      rv: (on.rv && cur.hd >= 0.8) || on.de ? 1 : 0,
+      de: on.de ? 1 : 0,
+    };
+    Object.assign(aim, goal);
+
+    // 2) Every chapter walks to its goal at a fixed speed. The first frame snaps (reload mid-page, #editor links).
+    const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0;
+    let moving = false;
+    for (const k of KEYS) {
+      if (!primed) cur[k] = goal[k];
+      else if (cur[k] !== goal[k]) {
+        const step = dt / RUN[k], d = goal[k] - cur[k];
+        cur[k] = Math.abs(d) <= step ? goal[k] : cur[k] + Math.sign(d) * step;
+      }
+      if (cur[k] !== goal[k]) moving = true;
+    }
+    primed = true;
+    lastT = moving ? now : 0;
+    if (moving) request();
+
+    // 3) Everything drawn comes from the chapters, never from the scroll position.
+    const { hd, rv, de } = cur;
     const s = el.stage.style;
-    const hc = 1 - smooth(0.07, 0.2, p);
+    const hc = 1 - smooth(0, 0.35, hd);
     s.setProperty('--hc-o', hc.toFixed(3));
-    s.setProperty('--hc-y', (-smooth(0.07, 0.22, p) * 40).toFixed(1) + 'px');
-    const lb = smooth(0.13, 0.32, p);
+    s.setProperty('--hc-y', (-smooth(0, 0.5, hd) * 40).toFixed(1) + 'px');
+    const lb = smooth(0.25, 0.8, hd);
     s.setProperty('--lb-o', lb.toFixed(3));
     s.setProperty('--lb-y', ((1 - lb) * 34).toFixed(1) + 'px');
     s.setProperty('--lb-s', (0.95 + 0.05 * lb).toFixed(3));
     s.setProperty('--lb-pe', lb > 0.6 ? 'auto' : 'none');
-    const dc = smooth(0.24, 0.4, p);
+    const dc = smooth(0.55, 1, hd);
     s.setProperty('--dc-o', dc.toFixed(3));
     s.setProperty('--dc-y', ((1 - dc) * 26).toFixed(1) + 'px');
     s.setProperty('--dc-pe', dc > 0.6 ? 'auto' : 'none');
 
-    const tHD = smooth(0.1, 0.36, p);
-    const reveal = smooth(0.34, 0.68, p);
-    const tDE = smooth(endY - 0.05 * vh, endY + 0.9 * vh, y);
+    const tHD = smooth(0, 1, hd);
+    const reveal = smooth(0, 1, rv);
+    const tDE = smooth(0, 1, de);
     const land = smooth(0.8, 1, tDE);
     el.slotEditor.style.setProperty('--land', land.toFixed(3));
 
-    const visible = y < endY + 1.3 * vh && land < 1;
+    const visible = land < 1;
     root.classList.toggle('fly-on', visible);
     if (visible) {
       let r = mixRect(rect(el.slotHero), rect(el.slotDemo), tHD);
@@ -167,9 +210,11 @@ export function createStage({ qr, art }) {
     setVariant,
     setIntro(v) { intro = v; last.key = ''; request(); },
     scrollToDemo() {
-      if (motion()) window.scrollTo({ top: M.sceneTop + 0.74 * (M.sceneH - M.vh), behavior: 'smooth' });
+      if (motion()) window.scrollTo({ top: M.sceneTop + 0.5 * (M.sceneH - M.vh), behavior: 'smooth' });
       else el.label.scrollIntoView({ behavior: 'auto', block: 'center' });
     },
     redraw() { last.key = ''; request(); },
+    /** Where each chapter is (0–1) and which are on. For tests and debugging. */
+    state() { return { ...cur, goal: { ...aim }, moving: KEYS.some((k) => cur[k] !== aim[k]) }; },
   };
 }
